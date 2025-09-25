@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>6 Nút Âm Thanh – Gradient & Glass</title>
+<style>
+  :root{
+    --gap:12px;
+    --bg1:#0b1220;
+    --bg2:#0e1c35;
+    --glass:#0f1a2ee6; /* semi-transparent */
+    --glass-border:#ffffff22;
+    --ring:#90cdf4aa;
+  }
+  *{box-sizing:border-box;font-family:system-ui,Segoe UI,Roboto,Arial}
+  body{
+    margin:0;min-height:100dvh;color:#e7ecf2;
+    /* Animated layered gradient background */
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #4f46e5 3%, transparent 35%),
+      radial-gradient(1200px 600px at 110% 10%, #22d3ee 3%, transparent 35%),
+      linear-gradient(180deg,var(--bg1),var(--bg2));
+    background-attachment: fixed;
+  }
+  .wrap{
+    max-width:1000px;margin:auto;padding:24px;width:100%;
+  }
+  h1{font-size:22px;margin:0 0 12px;text-align:center;text-shadow:0 2px 8px #0006}
+  .panel{
+    backdrop-filter: blur(10px) saturate(110%);
+    -webkit-backdrop-filter: blur(10px) saturate(110%);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px #0006, inset 0 1px 0 #ffffff14;
+  }
+  .seq-bar{
+    display:flex;gap:8px;overflow:auto;padding:10px;
+    margin-bottom:12px;
+  }
+  .step{
+    width:40px;height:40px;border-radius:10px;
+    display:grid;place-items:center;cursor:pointer;user-select:none;
+    border:1px solid var(--glass-border);
+    background: #ffffff0f;
+    box-shadow: inset 0 1px 0 #ffffff18;
+    transition: transform .08s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .step:hover{ transform: translateY(-1px); box-shadow: 0 6px 16px #0005; }
+  .step.has{
+    color:#fff;font-weight:700;
+    /* gradient fill with subtle transparency */
+    background: linear-gradient(135deg, color-mix(in srgb, var(--step-color, #888) 65%, transparent), color-mix(in srgb, var(--step-color, #888) 35%, transparent));
+    border-color: color-mix(in srgb, var(--step-color, #888) 60%, transparent);
+  }
+  .controls{display:flex;gap:10px;margin:12px 0}
+  .btn{
+    flex:1;padding:12px 16px;border-radius:14px;border:1px solid var(--glass-border);
+    color:#e7ecf2;cursor:pointer;background:#ffffff0f;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    transition: transform .08s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+    box-shadow: 0 8px 20px #0005, inset 0 1px 0 #ffffff18;
+  }
+  .btn:hover{ background:#ffffff18; box-shadow:0 10px 24px #0006; }
+  .btn:active{ transform: translateY(1px); }
+  .btn:disabled{ opacity:.6; cursor:not-allowed }
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+  @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .pad{
+       position:relative;aspect-ratio:1/1;border-radius:22px;border:1px solid var(--glass-border);
+       color:#fff;font-weight:700;font-size:18px;
+       display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;
+       box-shadow:0 12px 28px #0006, inset 0 1px 0 #ffffff22;
+       /* gradient using --base color with transparency */
+       background:
+          radial-gradient(100% 100% at 100% 0%, color-mix(in srgb, var(--base,#64748b) 36%, transparent) 0%, transparent 60%),
+          linear-gradient(135deg, color-mix(in srgb, var(--base,#64748b) 65%, transparent), color-mix(in srgb, var(--base,#64748b) 30%, transparent));
+       overflow:hidden;
+       transition: transform .08s ease, filter .2s ease, box-shadow .2s ease;
+       backdrop-filter: blur(8px) saturate(120%);
+       -webkit-backdrop-filter: blur(8px) saturate(120%);
+  }
+  .pad::after{ /* subtle light sheen */ 
+       content:""; position:absolute; inset:-30%; 
+       background: conic-gradient(from 180deg at 50% 50%, #ffffff22, transparent 30%, #ffffff18 55%, transparent 85%);
+       mix-blend-mode: screen; pointer-events:none; opacity:.45;
+       animation: spin 10s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pad:hover{ filter: brightness(1.04); box-shadow:0 14px 34px #0007, inset 0 1px 0 #ffffff2a; }
+  .pad:active{ transform: translateY(1px); }
+  .kbd{
+    position:absolute;top:10px;left:10px;padding:2px 8px;border-radius:10px;font-size:12px;
+    background:#00000055;border:1px solid #ffffff3a;box-shadow: inset 0 1px 0 #ffffff2a;
+  }
+  .hint{font-size:12px;opacity:.9}
+  .name{max-width:90%;font-size:12px;opacity:.95;text-align:center;word-break:break-word}
+  .more{
+    position:absolute;top:10px;right:10px;background:#00000055;border:1px solid #ffffff3a;
+    color:#fff;border-radius:10px;padding:2px 8px;cursor:pointer
+  }
+  .footer{margin-top:10px;text-align:center;font-size:12px;color:#e7ecf2b0;text-shadow:0 1px 2px #0008}
+  .ring{ box-shadow:0 0 0 4px var(--ring), 0 10px 30px #0007 !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>6 Nút Âm Thanh</h1>
+
+  <div id="seq" class="seq-bar panel" aria-label="Dải 8 ô"></div>
+
+  <div class="controls">
+    <button id="play" class="btn">▶ Phát dãy</button>
+    <button id="stop" class="btn" disabled>■ Dừng</button>
+    <button id="reset" class="btn">↺ Reset dãy</button>
+  </div>
+
+  <div id="grid" class="grid"></div>
+
+  <div class="footer panel" style="padding:10px 14px">Click: phát • Giữ 600ms hoặc bấm “⋯”: gán âm • Double-click: thêm vào dãy • Click ô nhỏ: xoá bước</div>
+</div>
+
+<input type="file" id="filePicker" accept=".mp3,.wav,.ogg,.m4a,.aac,.flac" hidden />
+
+<script>
+/* ====== Cài đặt cơ bản ====== */
+const COLORS = ["#F94144","#F3722C","#F9C74F","#90BE6D","#577590","#4D908E"];
+const MAX_SEQ = 8;
+const BTN_COUNT = 6;
+
+/* ====== IndexedDB helpers (lưu file âm) ====== */
+const DB_NAME = "six-sound-db";
+const STORE = "sounds";
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded = e=>{
+      const db = req.result;
+      if(!db.objectStoreNames.contains(STORE)){
+        db.createObjectStore(STORE);
+      }
+    };
+    req.onsuccess = ()=>resolve(req.result);
+    req.onerror = ()=>reject(req.error);
+  });
+}
+async function dbPut(key, arrayBuffer){
+  const db = await openDB();
+  return new Promise((res,rej)=>{
+    const tx = db.transaction(STORE,'readwrite');
+    tx.objectStore(STORE).put(arrayBuffer, key);
+    tx.oncomplete = ()=>res(true);
+    tx.onerror = ()=>rej(tx.error);
+  });
+}
+async function dbGet(key){
+  const db = await openDB();
+  return new Promise((res,rej)=>{
+    const tx = db.transaction(STORE,'readonly');
+    const req = tx.objectStore(STORE).get(key);
+    req.onsuccess = ()=>res(req.result || null);
+    req.onerror = ()=>rej(req.error);
+  });
+}
+
+/* ====== Local state (map, tên file, dãy) ====== */
+let sequence = JSON.parse(localStorage.getItem("seq")||"[]");
+let names = JSON.parse(localStorage.getItem("names")||"[]");
+if (!Array.isArray(names) || names.length!==BTN_COUNT){ names = Array(BTN_COUNT).fill(null); }
+
+/* ====== Web Audio ====== */
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+async function decodeAudio(arrayBuffer){
+  try{ return await ctx.decodeAudioData(arrayBuffer.slice(0)); }
+  catch(e){ console.error("decode error",e); throw e; }
+}
+function playBuffer(buffer){
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(ctx.destination);
+  src.start();
+  return new Promise(resolve=>{ src.onended = resolve; });
+}
+
+/* ====== UI dựng lưới và dải ====== */
+const grid = document.getElementById('grid');
+const seqBar = document.getElementById('seq');
+const filePicker = document.getElementById('filePicker');
+
+const pads = [];
+for(let i=0;i<BTN_COUNT;i++){
+  const pad = document.createElement('button');
+  pad.className='pad';
+  pad.style.setProperty('--base', COLORS[i]);
+  pad.innerHTML = `
+    <div class="kbd">${['Q','W','E','A','S','D'][i]}</div>
+    <div style="font-size:34px">♫</div>
+    <div>Nút ${i+1}</div>
+    <div class="name">${names[i]??'Chưa gán'}</div>
+    <div class="hint">(Giữ để gán • 2 lần để thêm)</div>
+    <div class="more" title="Tùy chọn">⋯</div>
+  `;
+  pad.dataset.index=i;
+
+  // Click: phát
+  pad.addEventListener('click', async (e)=>{
+    if (e.detail>1) return; // ignore double handled by dblclick
+    pulse(pad);
+    await playSingle(i);
+  });
+
+  // Double-click: thêm vào dãy
+  pad.addEventListener('dblclick', ()=>{ addToSeq(i); });
+
+  // Long press 600ms: gán âm
+  let pressTimer=null;
+  pad.addEventListener('mousedown', ()=>{ pressTimer = setTimeout(()=> chooseFileFor(i), 600); });
+  ['mouseup','mouseleave','mouseout','touchend','touchcancel'].forEach(ev=>pad.addEventListener(ev,()=>{ if(pressTimer){clearTimeout(pressTimer); pressTimer=null;} }));
+
+  // Nút ⋯
+  pad.querySelector('.more').addEventListener('click', (ev)=>{
+    ev.stopPropagation();
+    showMenu(i);
+  });
+
+  grid.appendChild(pad);
+  pads.push(pad);
+}
+renderSeq();
+
+function renderSeq(){
+  seqBar.innerHTML='';
+  for(let i=0;i<MAX_SEQ;i++){
+    const has = i<sequence.length;
+    const step = document.createElement('div');
+    step.className = 'step' + (has?' has':'');
+    if (has){
+      const color = COLORS[sequence[i]];
+      step.style.setProperty('--step-color', color);
+      step.textContent = (sequence[i]+1);
+      step.title = 'Bấm để xoá bước';
+      step.addEventListener('click', ()=>{ sequence.splice(i,1); saveSeq(); renderSeq(); });
+    } else {
+      step.textContent = '+';
+      step.title = 'Trống';
+    }
+    seqBar.appendChild(step);
+  }
+}
+
+/* ====== Logic phát/gán ====== */
+async function getBufferFor(index){
+  const arr = await dbGet(`btn_${index}`);
+  if (!arr) return null;
+  return await decodeAudio(arr);
+}
+
+async function playSingle(index){
+  const buf = await getBufferFor(index);
+  if (!buf){ toast('Nút này chưa có âm. Giữ để gán.'); return; }
+  await ctx.resume();
+  await playBuffer(buf);
+}
+
+function addToSeq(index){
+  if (sequence.length>=MAX_SEQ){ toast('Đã tối đa 8 bước'); return; }
+  dbGet(`btn_${index}`).then(arr=>{
+    if(!arr){ toast(`Nút ${index+1} chưa có âm`); return; }
+    sequence.push(index);
+    saveSeq();
+    renderSeq();
+  });
+}
+
+function saveSeq(){ localStorage.setItem('seq', JSON.stringify(sequence)); }
+
+function setName(index, v){
+  names[index]=v;
+  localStorage.setItem('names', JSON.stringify(names));
+  pads[index].querySelector('.name').textContent = v || 'Chưa gán';
+}
+
+/* Gán âm từ file */
+async function chooseFileFor(index){
+  filePicker.value='';
+  filePicker.onchange = async ()=>{
+    const f = filePicker.files?.[0];
+    if(!f) return;
+    const buf = await f.arrayBuffer();
+    await dbPut(`btn_${index}`, buf);
+    setName(index, f.name);
+    toast(`Đã gán âm cho nút ${index+1}`);
+  };
+  filePicker.click();
+}
+
+/* Menu ⋯ (gán / xoá gán / đổi tên hiển thị) */
+function showMenu(index){
+  const actions = [
+    {k:'assign', t:'Gán/Đổi file âm…'},
+    {k:'clear', t:'Xoá âm đã gán'},
+    {k:'rename', t:'Đặt tên hiển thị…'}
+  ];
+  const menu = document.createElement('div');
+  Object.assign(menu.style, {
+    position:'fixed', right:'16px', top:'16px',
+    backdropFilter:'blur(10px) saturate(120%)',
+    WebkitBackdropFilter:'blur(10px) saturate(120%)',
+    background:'#0f1a2eee', border:'1px solid #ffffff22',
+    borderRadius:'12px', padding:'6px', zIndex:9999, boxShadow:'0 8px 20px #0006'
+  });
+  actions.forEach(a=>{
+    const b=document.createElement('button');
+    b.textContent=a.t;
+    Object.assign(b.style,{display:'block',width:'100%',textAlign:'left',padding:'8px 12px',background:'transparent',
+      color:'#e7ecf2',border:'none',cursor:'pointer',borderRadius:'8px'});
+    b.onmouseenter=()=>b.style.background='#ffffff12';
+    b.onmouseleave=()=>b.style.background='transparent';
+    b.onclick=async ()=>{
+      if(a.k==='assign') chooseFileFor(index);
+      else if(a.k==='clear'){
+        const db=await openDB();
+        const tx=db.transaction('sounds','readwrite'); tx.objectStore('sounds').delete(`btn_${index}`);
+        setName(index,null);
+        toast(`Đã xoá âm của nút ${index+1}`);
+      }else if(a.k==='rename'){
+        const v=prompt('Tên hiển thị cho nút '+(index+1), names[index]||'');
+        if(v!==null) setName(index, v.trim() || null);
+      }
+      document.body.removeChild(menu);
+    };
+    menu.appendChild(b);
+  });
+  const close=document.createElement('div');
+  close.textContent='Đóng'; Object.assign(close.style,{padding:'8px 12px',opacity:.7,cursor:'pointer'});
+  close.onclick=()=>document.body.removeChild(menu);
+  menu.appendChild(close);
+  document.body.appendChild(menu);
+}
+
+/* ====== Phát dãy ====== */
+let playing=false, stopFlag=false;
+document.getElementById('play').onclick = async ()=>{
+  if (playing || sequence.length===0){ if(sequence.length===0) toast('Dãy đang trống'); return; }
+  playing=true; stopFlag=false;
+  document.getElementById('play').disabled=true;
+  document.getElementById('stop').disabled=false;
+  await ctx.resume();
+  for(let i=0;i<sequence.length;i++){
+    if (stopFlag) break;
+    const idx = sequence[i];
+    const buf = await getBufferFor(idx);
+    if(!buf){ toast('Bước '+(i+1)+': thiếu âm'); continue; }
+    pulse(pads[idx]);
+    await playBuffer(buf);
+    if(i<sequence.length-1) await new Promise(r=>setTimeout(r,250));
+  }
+  playing=false; stopFlag=false;
+  document.getElementById('play').disabled=false;
+  document.getElementById('stop').disabled=true;
+};
+document.getElementById('stop').onclick = ()=>{
+  stopFlag=true;
+  ctx.resume().then(()=>ctx.suspend());
+  document.getElementById('play').disabled=false;
+  document.getElementById('stop').disabled=true;
+  playing=false;
+};
+document.getElementById('reset').onclick = ()=>{
+  sequence = [];
+  saveSeq(); renderSeq();
+  toast('Đã reset dãy');
+};
+
+/* ====== Hiệu ứng ring khi phát ====== */
+function pulse(el){
+  el.classList.add('ring');
+  setTimeout(()=>el.classList.remove('ring'), 180);
+}
+
+/* ====== Snack/toast nhỏ ====== */
+let t=null;
+function toast(msg){
+  if(t) clearTimeout(t);
+  let el=document.getElementById('toast');
+  if(!el){ el=document.createElement('div'); el.id='toast';
+    Object.assign(el.style,{position:'fixed',left:'50%',bottom:'24px',transform:'translateX(-50%)',
+      background:'#0f1a2eee',color:'#e7ecf2',padding:'10px 14px',borderRadius:'10px',border:'1px solid #ffffff22',
+      boxShadow:'0 10px 24px #0006',zIndex:9999,opacity:0,transition:'opacity .2s'});
+    document.body.appendChild(el);
+  }
+  el.textContent=msg; el.style.opacity=1;
+  t=setTimeout(()=>{ el.style.opacity=0; }, 1800);
+}
+
+/* ====== Khởi tạo ====== */
+renderSeq();
+</script>
+</body>
+</html>
